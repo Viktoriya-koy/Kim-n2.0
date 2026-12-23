@@ -1,0 +1,887 @@
+/* ==========================================================================
+   Kimün — Bloque C: Kit Docente (Sesión, Pausa, Ritmo y Resumen del Día)
+   ========================================================================== */
+
+/* Panel desplegable discreto de configuración de clase en pantalla de inicio */
+.class-config-panel {
+  width: 100%;
+  max-width: 720px;
+  margin: 10px auto 4px auto;
+  background: var(--panel-bg);
+  border: 2px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 8px 14px;
+  text-align: left;
+  box-shadow: 0 4px 12px var(--canvas-shadow);
+}
+
+.class-config-panel summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+
+.class-config-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.class-config-summary-hint {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.class-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--panel-border);
+}
+
+.class-config-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.class-config-label {
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--text-main);
+  min-width: 145px;
+}
+
+.class-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.class-pill {
+  background: var(--bg-body);
+  color: var(--text-main);
+  border: 2px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.14s;
+}
+
+.class-pill:hover {
+  border-color: var(--btn-primary);
+}
+
+.class-pill.active {
+  background: var(--btn-primary);
+  color: #ffffff;
+  border-color: var(--btn-primary-hover);
+}
+
+.class-coop-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-coop-box[hidden] {
+  display: none !important;
+}
+
+.class-coop-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .class-coop-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.class-coop-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.class-coop-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.coop-remove-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid var(--panel-border);
+  background: var(--bg-body);
+  color: var(--text-main);
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.coop-remove-btn:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.class-name-input {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--panel-border);
+  background: var(--bg-body);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Indicador de turnos cooperativos en columna izquierda (sin tocar la barra superior) */
+.coop-turn-chip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 900;
+  border: 2.5px solid #2e7d32;
+  background: #ecfdf5;
+  color: #14532d;
+  box-shadow: 0 3px 10px var(--canvas-shadow);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.coop-turn-chip[hidden] {
+  display: none !important;
+}
+
+.coop-turn-chip.player-1 {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.coop-turn-chip.player-2 {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.coop-turn-chip.player-3 {
+  border-color: #7c3aed;
+  background: #f5f3ff;
+  color: #4c1d95;
+}
+
+.coop-turn-chip.player-4 {
+  border-color: #e11d48;
+  background: #fff1f2;
+  color: #881337;
+}
+
+.coop-turn-chip.player-5 {
+  border-color: #0d9488;
+  background: #f0fdfa;
+  color: #134e4a;
+}
+
+body:not(.light-theme) .coop-turn-chip.player-0 {
+  background: #064e3b;
+  color: #d1fae5;
+  border-color: #34d399;
+}
+
+body:not(.light-theme) .coop-turn-chip.player-1 {
+  background: #78350f;
+  color: #fef3c7;
+  border-color: #fbbf24;
+}
+
+body:not(.light-theme) .coop-turn-chip.player-2 {
+  background: #1e3a8a;
+  color: #dbeafe;
+  border-color: #60a5fa;
+}
+
+body:not(.light-theme) .coop-turn-chip.player-3 {
+  background: #4c1d95;
+  color: #ede9fe;
+  border-color: #a78bfa;
+}
+
+body:not(.light-theme) .coop-turn-chip.player-4 {
+  background: #881337;
+  color: #ffe4e6;
+  border-color: #fb7185;
+}
+
+body:not(.light-theme) .coop-turn-chip.player-5 {
+  background: #134e4a;
+  color: #ccfbf1;
+  border-color: #2dd4bf;
+}
+
+.coop-pass-btn {
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Botón de envío de insumos en modo Solo Mercado (columna derecha) */
+.solo-supply-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid #2e7d32;
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 10px var(--canvas-shadow);
+  transition: 0.14s;
+}
+
+.solo-supply-btn[hidden] {
+  display: none !important;
+}
+
+.solo-supply-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #388e3c, #2e7d32);
+}
+
+/* Pestañas ocultas en modo escenario único */
+.view-tab.mode-hidden {
+  display: none !important;
+}
+
+/* Botón flotante de Pausa docente en la columna derecha (sin tocar la barra superior) */
+.panel-top-right {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.floating-pause {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  border: 2.5px solid #d97706;
+  color: var(--text-main);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--canvas-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.floating-pause:hover {
+  transform: translateY(-2px);
+  border-color: #b45309;
+}
+
+.floating-pause:active {
+  transform: translateY(1px);
+}
+
+.floating-pause.active {
+  background: #fef3c7;
+  border-color: #b45309;
+  box-shadow:
+    0 0 0 4px rgba(245, 158, 11, 0.35),
+    0 4px 12px var(--canvas-shadow);
+}
+
+body.pixel-skin .floating-pause {
+  border-radius: 3px;
+  background: #fef3c7;
+  border: 3px solid #78350f;
+  color: #451a03;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #fcd34d,
+    3px 3px 0 #451a03;
+}
+
+/* Chip de reloj de sesión en el lateral derecho (solo visible con sesión 20/40/Libre) */
+.session-timer-chip {
+  width: 100%;
+  background: var(--panel-bg);
+  color: var(--text-main);
+  border: 2px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 3px 10px var(--canvas-shadow);
+  transition: 0.15s;
+}
+
+.session-timer-chip[hidden] {
+  display: none !important;
+}
+
+.session-timer-chip:hover {
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
+}
+
+.session-timer-chip.warning {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+body:not(.light-theme) .session-timer-chip.warning {
+  background: #451a03;
+  color: #fde68a;
+  border-color: #f59e0b;
+}
+
+.floating-sound.sound-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1380px), (max-height: 760px) {
+  .floating-pause {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1150px) {
+  .floating-pause {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .coop-turn-chip {
+    grid-column: 1 / -1;
+    max-width: 320px;
+    justify-self: center;
+  }
+  .session-timer-chip {
+    font-size: 11px;
+    padding: 4px 5px;
+    flex-direction: column;
+    gap: 1px;
+    text-align: center;
+  }
+}
+
+/* Capa de Pausa Docente Real (congela update(dt) dejando ver el tablero detrás) */
+#pause-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 650;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(2px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.pause-card {
+  background: var(--panel-bg);
+  color: var(--text-main);
+  border: 4px solid #e0a800;
+  border-radius: 22px;
+  padding: 26px 28px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pause-icon {
+  font-size: 52px;
+  line-height: 1;
+}
+
+.pause-card h2 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--accent);
+}
+
+.pause-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text-sub);
+}
+
+.pause-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Modal Resumen del Día y "¿Qué aprendimos hoy?" */
+#report-modal .modal-content {
+  max-width: 680px;
+}
+
+.report-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 10px 14px;
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.report-student-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.report-student-row label {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.report-student-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--panel-border);
+  background: var(--bg-body);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.report-section {
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 12px 15px;
+  margin-bottom: 12px;
+}
+
+.report-section h3 {
+  margin: 0 0 8px 0;
+  font-size: 15.5px;
+  color: var(--accent);
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.report-questions {
+  background: rgba(46, 125, 50, 0.08);
+  border-color: #2e7d32;
+}
+
+.report-questions-note {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.report-btn {
+  padding: 9px 15px;
+  border-radius: 12px;
+  border: 2px solid var(--panel-border);
+  background: var(--bg-body);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.14s;
+}
+
+.report-btn:hover {
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
+}
+
+.report-btn.primary {
+  background: var(--btn-primary);
+  color: #ffffff;
+  border-color: var(--btn-primary-hover);
+}
+
+.report-btn.extend {
+  background: #f59e0b;
+  color: #1e1b18;
+  border-color: #b45309;
+}
+
+.report-btn[hidden] {
+  display: none !important;
+}
+
+.report-timeup-banner {
+  background: #fef3c7;
+  color: #78350f;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+.report-timeup-banner[hidden] {
+  display: none !important;
+}
+
+/* Alto Contraste para Bloque C */
+body.high-contrast .class-config-panel,
+body.high-contrast .pause-card,
+body.high-contrast .report-header-meta,
+body.high-contrast .report-section,
+body.high-contrast .session-timer-chip {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffe600 !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .class-config-panel summary,
+body.high-contrast .pause-card h2,
+body.high-contrast .report-section h3 {
+  color: #ffe600 !important;
+}
+
+body.high-contrast .class-config-summary-hint,
+body.high-contrast .class-config-label,
+body.high-contrast .pause-card p,
+body.high-contrast .report-list,
+body.high-contrast .report-questions-note {
+  color: #ffffff !important;
+}
+
+body.high-contrast .class-pill,
+body.high-contrast .report-btn,
+body.high-contrast .floating-pause,
+body.high-contrast .report-student-input,
+body.high-contrast .class-name-input {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffe600 !important;
+}
+
+body.high-contrast .coop-turn-chip.player-0,
+body.high-contrast .coop-turn-chip.player-2,
+body.high-contrast .coop-turn-chip.player-4 {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .coop-turn-chip.player-1,
+body.high-contrast .coop-turn-chip.player-3,
+body.high-contrast .coop-turn-chip.player-5 {
+  background: #00f0ff !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .solo-supply-btn {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .class-pill.active,
+body.high-contrast .report-btn.primary,
+body.high-contrast .report-btn.extend,
+body.high-contrast .floating-pause.active,
+body.high-contrast .report-timeup-banner {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+}
+
+/* ==========================================================================
+   BLOQUE E: Progreso en Medallas, SOS Kimün e Inventario Unificado
+   ========================================================================== */
+.stats-clickable {
+  cursor: pointer;
+}
+
+.stats-clickable:hover {
+  border-color: var(--btn-primary);
+}
+
+.medal-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.medal-progress-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  overflow: hidden;
+}
+
+.medal-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--btn-primary);
+}
+
+.medal-progress-text {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Lista SOS de 3 acciones concretas dentro del modal de Kimün */
+.kimun-sos-list {
+  list-style: none;
+  margin: 8px 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.kimun-sos-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Modal Inventario Unificado */
+#inventory-modal .modal-content {
+  max-width: 680px;
+}
+
+.inv-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.inv-section {
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+}
+
+.inv-section h3 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 7px;
+}
+
+.inv-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--panel-bg);
+  border: 1.5px solid var(--panel-border);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.inv-pill.empty {
+  opacity: 0.65;
+}
+
+.inv-pill-val {
+  color: var(--accent);
+  font-weight: 900;
+}
+
+body.high-contrast .medal-progress-track {
+  background: #1a1a1a !important;
+  border: 1.5px solid #ffe600 !important;
+}
+
+body.high-contrast .medal-progress-fill {
+  background: #00f0ff !important;
+}
+
+body.high-contrast .medal-progress-text,
+body.high-contrast .inv-pill-val {
+  color: #ffe600 !important;
+}
+
+body.high-contrast .kimun-sos-item,
+body.high-contrast .inv-summary-bar,
+body.high-contrast .inv-section,
+body.high-contrast .inv-pill {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2.5px solid #ffe600 !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+   HOJA DE IMPRESIÓN / PDF LIMPIA (@media print)
+   Imprime únicamente el Resumen del Día con diseño claro de aula
+   ========================================================================== */
+@media print {
+  body > *:not(#report-modal) {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+  #report-modal {
+    display: block !important;
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  #report-modal .modal-content {
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 8mm 10mm !important;
+  }
+  #report-modal .btn-close,
+  #report-modal .report-actions,
+  #report-modal .report-timeup-banner {
+    display: none !important;
+  }
+  .report-header-meta,
+  .report-section {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #333333 !important;
+    break-inside: avoid;
+  }
+  .report-section h3,
+  #report-modal h2 {
+    color: #000000 !important;
+  }
+  .report-student-input {
+    border: none !important;
+    border-bottom: 1px solid #333333 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #000000 !important;
+    padding: 2px 4px !important;
+  }
+}

@@ -1,0 +1,842 @@
+/* ==========================================================================
+   Kimün — Accesibilidad Visual (Fase 1 y Fase 2)
+   - Lectura por Voz, Alto Contraste y Resumen Hablado
+   - Modo Accesible (Teclado + NVDA / TalkBack / VoiceOver)
+   ========================================================================== */
+
+/* Contenido solo para lectores de pantalla (siempre en DOM, nunca display:none) */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Skip link para saltar directo al área de juego con teclado */
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 12px;
+  z-index: 2000;
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 900;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+body.high-contrast .skip-link {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #00f0ff !important;
+}
+
+/* Indicador de foco visible reforzado en toda la aplicación */
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Botón flotante de Voz ON/OFF junto a Kimün y Tutorial */
+.panel-top-left {
+  flex-wrap: wrap;
+}
+
+.floating-voice {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  border: 2.5px solid var(--panel-border);
+  color: var(--text-main);
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--canvas-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+  padding: 0;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+.floating-voice:hover {
+  transform: translateY(-2px);
+  border-color: #2e7d32;
+  opacity: 1;
+}
+
+.floating-voice:active {
+  transform: translateY(1px);
+}
+
+.floating-voice.active {
+  opacity: 1;
+  background: #e8f5e9;
+  border-color: #2e7d32;
+  box-shadow:
+    0 0 0 3px rgba(46, 125, 50, 0.25),
+    0 4px 12px var(--canvas-shadow);
+}
+
+body:not(.light-theme) .floating-voice.active {
+  background: #1b4332;
+  border-color: #6fd37a;
+}
+
+.floating-voice.is-speaking {
+  border-color: #e0a800;
+  box-shadow:
+    0 0 0 4px rgba(250, 204, 21, 0.55),
+    0 4px 14px var(--canvas-shadow);
+}
+
+body.pixel-skin .floating-voice {
+  border-radius: 3px;
+  background: #fdf5dc;
+  border: 3px solid #5c3314;
+  color: #3e220d;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #e6cfa0,
+    3px 3px 0 #4a2810;
+}
+
+body.pixel-skin .floating-voice.active {
+  background: #dcfce7;
+  border-color: #1b5e20;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #86efac,
+    3px 3px 0 #0d3311;
+}
+
+body.pixel-skin .floating-voice:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #4a2810;
+}
+
+/* Botón flotante de Sonido ON/OFF en la columna derecha (junto a Ajustes y Skin) */
+.floating-sound {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  border: 2.5px solid var(--panel-border);
+  color: var(--text-main);
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--canvas-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+  padding: 0;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+.floating-sound:hover {
+  transform: translateY(-2px);
+  border-color: #2e7d32;
+  opacity: 1;
+}
+
+.floating-sound:active {
+  transform: translateY(1px);
+}
+
+.floating-sound.active {
+  opacity: 1;
+  background: #e8f5e9;
+  border-color: #2e7d32;
+}
+
+body:not(.light-theme) .floating-sound.active {
+  background: #1b4332;
+  border-color: #6fd37a;
+}
+
+body.pixel-skin .floating-sound {
+  border-radius: 3px;
+  background: #fdf5dc;
+  border: 3px solid #5c3314;
+  color: #3e220d;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #e6cfa0,
+    3px 3px 0 #4a2810;
+}
+
+body.pixel-skin .floating-sound.active {
+  background: #dcfce7;
+  border-color: #1b5e20;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #86efac,
+    3px 3px 0 #0d3311;
+}
+
+body.pixel-skin .floating-sound:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #4a2810;
+}
+
+/* Globo de Kimün siempre opaco para que el tablero nunca se transparente por detrás */
+.kimun-bubble {
+  background: var(--panel-bg) !important;
+  opacity: 1 !important;
+}
+
+/* Botones laterales secundarios compactos y proporcionados (🦉 Kimün mantiene protagonismo) */
+.floating-gear,
+.floating-skin,
+.floating-tutorial,
+.floating-voice,
+.floating-sound,
+.floating-pause,
+.floating-seeds {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.floating-kimun {
+  width: 60px;
+  height: 60px;
+  font-size: 32px;
+}
+
+.panel-top-left,
+.panel-top-right {
+  gap: 6px;
+}
+
+@media (max-width: 1380px), (max-height: 760px) {
+  .floating-gear,
+  .floating-skin,
+  .floating-tutorial,
+  .floating-voice,
+  .floating-sound,
+  .floating-pause,
+  .floating-seeds {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  .floating-kimun {
+    width: 50px;
+    height: 50px;
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 1150px) {
+  .panel-top-left {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+  .panel-top-right {
+    gap: 6px;
+  }
+  .floating-gear,
+  .floating-skin,
+  .floating-tutorial,
+  .floating-voice,
+  .floating-sound,
+  .floating-pause,
+  .floating-seeds {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .floating-voice {
+    order: 3;
+  }
+  .floating-kimun {
+    width: 44px;
+    height: 44px;
+    font-size: 23px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .floating-gear,
+  .floating-skin,
+  .floating-tutorial,
+  .floating-voice,
+  .floating-sound,
+  .floating-pause,
+  .floating-seeds {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+  .floating-kimun {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+}
+
+/* Nota informativa del motor de voz dentro del modal de Ajustes */
+.acc-voice-status {
+  grid-column: span 2;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-sub);
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.acc-btn.acc-span-2 {
+  grid-column: span 2;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   MODO ALTO CONTRASTE (WCAG AAA — Fondo negro + texto blanco + amarillo/cian)
+   Sobrescribe Tema Claro, Tema Oscuro y Pixel Art para máxima legibilidad
+   ========================================================================== */
+body.high-contrast,
+body.high-contrast.light-theme,
+body.high-contrast.pixel-skin,
+body.high-contrast.light-theme.pixel-skin {
+  --bg-body: #000000;
+  --bg-stud-dot: transparent;
+  --text-main: #ffffff;
+  --text-sub: #f8fafc;
+  --panel-bg: #000000;
+  --panel-border: #ffe600;
+  --stats-bg: #000000;
+  --stats-border: #ffe600;
+  --btn-bg: #000000;
+  --btn-hover: #1a1a1a;
+  --canvas-border: #ffe600;
+  --canvas-shadow: rgba(0, 0, 0, 0);
+  --roblox-lip: #ffe600;
+  --accent: #ffe600;
+  --highlight: #00f0ff;
+  --btn-primary: #ffe600;
+  --btn-primary-hover: #fff176;
+  --stat-frutas: #ffae42;
+  --stat-verduras: #66ff66;
+  --stat-compost: #66ff66;
+  --stat-humus: #ffd166;
+  --stat-lana: #ffffff;
+  --stat-material: #00f0ff;
+  --stat-monedas: #ffe600;
+  --stat-puntos: #ffe600;
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+/* Evita que Escala de Grises anule los colores de Alto Contraste */
+body.high-contrast.grayscale {
+  filter: none !important;
+}
+
+body.high-contrast :focus-visible {
+  outline: 4px solid #00f0ff !important;
+  outline-offset: 2px !important;
+}
+
+/* Barra superior, estadísticas y pestañas de escenario */
+body.high-contrast .stats,
+body.high-contrast .view-tabs,
+body.high-contrast .info-card,
+body.high-contrast .seed-box,
+body.high-contrast .modal-content,
+body.high-contrast .kimun-bubble,
+body.high-contrast .tutorial-bar,
+body.high-contrast .rotate-card,
+body.high-contrast .sector-card,
+body.high-contrast .acc-voice-status {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffe600 !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .info-card p,
+body.high-contrast .modal-content p,
+body.high-contrast .modal-content li,
+body.high-contrast .sector-card p,
+body.high-contrast .start-content p,
+body.high-contrast .rotate-card p,
+body.high-contrast .acc-voice-status,
+body.high-contrast .acc-divider {
+  color: #ffffff !important;
+}
+
+body.high-contrast .info-card h3,
+body.high-contrast .modal-content h2,
+body.high-contrast .modal-content h3,
+body.high-contrast .sector-card h3,
+body.high-contrast .seed-box h4,
+body.high-contrast .kimun-title,
+body.high-contrast .tutorial-title,
+body.high-contrast .kimun-bubble-title {
+  color: #ffe600 !important;
+  border-color: #ffe600 !important;
+}
+
+body.high-contrast .info-card .highlight,
+body.high-contrast strong {
+  color: #00f0ff !important;
+}
+
+/* Pestañas de escenario y pestañas de modales */
+body.high-contrast .view-tab,
+body.high-contrast .start-tab,
+body.high-contrast .tab-btn,
+body.high-contrast .kimun-opt-btn {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .view-tab:hover:not(.active),
+body.high-contrast .start-tab:hover:not(.active),
+body.high-contrast .tab-btn:hover:not(.active),
+body.high-contrast .kimun-opt-btn:hover:not(.active) {
+  background: #1f2937 !important;
+  border-color: #00f0ff !important;
+  color: #ffffff !important;
+}
+
+body.high-contrast .view-tab.active,
+body.high-contrast .start-tab.active,
+body.high-contrast .tab-btn.active,
+body.high-contrast .kimun-opt-btn.active {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Botones de barra superior, Ajustes, pantalla de inicio y flotantes */
+body.high-contrast .btn-ui,
+body.high-contrast .acc-btn,
+body.high-contrast .btn-close,
+body.high-contrast .floating-gear,
+body.high-contrast .floating-skin,
+body.high-contrast .floating-sound,
+body.high-contrast .floating-tutorial,
+body.high-contrast .floating-voice,
+body.high-contrast .floating-seeds {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffe600 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+body.high-contrast .btn-ui:hover,
+body.high-contrast .acc-btn:hover,
+body.high-contrast .btn-close:hover,
+body.high-contrast .floating-gear:hover,
+body.high-contrast .floating-skin:hover,
+body.high-contrast .floating-sound:hover,
+body.high-contrast .floating-tutorial:hover,
+body.high-contrast .floating-voice:hover,
+body.high-contrast .floating-seeds:hover {
+  background: #1f2937 !important;
+  border-color: #00f0ff !important;
+  color: #ffffff !important;
+}
+
+body.high-contrast .floating-voice.active,
+body.high-contrast .floating-sound.active {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.high-contrast .floating-voice.is-speaking {
+  background: #00f0ff !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.high-contrast button#btn-shop,
+body.high-contrast button#btn-shop:hover,
+body.high-contrast button#btn-shop:focus-visible,
+body.high-contrast .btn-start,
+body.high-contrast .tutorial-btn-primary,
+body.high-contrast .kimun-quick-btn,
+body.high-contrast .floating-kimun {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast button#btn-shop:hover,
+body.high-contrast .btn-start:hover,
+body.high-contrast .tutorial-btn-primary:hover,
+body.high-contrast .kimun-quick-btn:hover,
+body.high-contrast .floating-kimun:hover {
+  background: #00f0ff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+body.high-contrast .acc-btn.active {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.high-contrast .acc-btn.reset {
+  background: #ff2a2a !important;
+  color: #ffffff !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.high-contrast .tutorial-btn-skip,
+body.high-contrast .kimun-bubble-close {
+  background: #000000 !important;
+  color: #ffe600 !important;
+  border: 2px solid #ffe600 !important;
+}
+
+/* Pantalla de inicio */
+body.high-contrast #start-screen {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+body.high-contrast #start-screen h1 {
+  color: #ffe600 !important;
+  text-shadow: none !important;
+}
+
+/* Canvas con borde amarillo grueso de alto contraste */
+body.high-contrast canvas#game {
+  border: 4px solid #ffe600 !important;
+  box-shadow: none !important;
+}
+
+/* Mensajes, toasts, globo de Kimün y badges */
+body.high-contrast #msg {
+  background: #000000 !important;
+  color: #ffe600 !important;
+  border: 2.5px solid #ffe600 !important;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+body.high-contrast #msg:empty {
+  border-color: transparent !important;
+  padding: 0;
+}
+
+body.high-contrast .toast {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffe600 !important;
+  border: 3px solid #ffe600 !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .kimun-quote,
+body.high-contrast .fauna-card,
+body.high-contrast .shop-item,
+body.high-contrast .medal-item,
+body.high-contrast .guide-card {
+  background: #0a0a0a !important;
+  color: #ffffff !important;
+  border: 2.5px solid #ffe600 !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .medal-item.unlocked {
+  border-color: #00f0ff !important;
+}
+
+body.high-contrast .medal-item.locked {
+  opacity: 1 !important;
+  border-color: #94a3b8 !important;
+}
+
+body.high-contrast .medal-group-title {
+  color: #ffe600 !important;
+  border-color: #ffe600 !important;
+}
+
+body.high-contrast .medal-name,
+body.high-contrast .shop-name {
+  color: #ffe600 !important;
+}
+
+body.high-contrast .medal-hint,
+body.high-contrast .medal-status,
+body.high-contrast .shop-meta {
+  color: #ffffff !important;
+}
+
+body.high-contrast .fauna-badge,
+body.high-contrast .tutorial-badge,
+body.high-contrast .shop-coins,
+body.high-contrast .shop-coins span {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+body.high-contrast .shop-coins span {
+  border: none !important;
+}
+
+body.high-contrast .medals-bar {
+  background: #1a1a1a !important;
+  border: 2px solid #ffe600 !important;
+}
+
+body.high-contrast .medals-bar-fill {
+  background: #00f0ff !important;
+}
+
+body.high-contrast .shop-buy {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 2.5px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .shop-buy:hover:not(:disabled) {
+  background: #00f0ff !important;
+  color: #000000 !important;
+}
+
+body.high-contrast .shop-buy:disabled {
+  background: #222222 !important;
+  color: #e2e8f0 !important;
+  border: 2px solid #94a3b8 !important;
+  box-shadow: none !important;
+}
+
+/* Modo Alto Contraste combinado con Resaltar Zonas */
+body.high-contrast.highlight-zones .info-card,
+body.high-contrast.highlight-zones .stats,
+body.high-contrast.highlight-zones #msg {
+  border: 4px solid #00f0ff !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   FASE 2 — MODO ACCESIBLE (NVDA / TalkBack / VoiceOver + Teclado)
+   ========================================================================== */
+
+/* En Modo Accesible, no bloquear celulares/tablets en orientación vertical */
+body.a11y-mode #rotate-notice {
+  display: none !important;
+}
+
+/* Mantiene el canvas vivo en memoria sin estorbar a lectores de pantalla ni al layout */
+body.a11y-mode canvas#game {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  border: 0 !important;
+}
+
+.accessible-board[hidden] {
+  display: none !important;
+}
+
+.accessible-board {
+  width: min(100%, 1020px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--panel-bg);
+  border: 2.5px solid var(--panel-border);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px var(--canvas-shadow);
+  color: var(--text-main);
+}
+
+.a11y-board-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--panel-border);
+}
+
+.a11y-board-title {
+  margin: 0;
+  font-size: calc(var(--font-size-base) + 5px);
+  color: var(--accent);
+}
+
+.a11y-board-tip {
+  margin: 0;
+  font-size: calc(var(--font-size-base) - 1px);
+  color: var(--text-sub);
+}
+
+.a11y-zones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 780px) {
+  .a11y-zones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.a11y-zone {
+  background: var(--bg-body);
+  border: 2px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.a11y-zone.a11y-zone-full {
+  grid-column: 1 / -1;
+}
+
+.a11y-zone h3 {
+  margin: 0;
+  font-size: calc(var(--font-size-base) + 2px);
+  color: var(--accent);
+}
+
+.a11y-zone-status {
+  margin: 0;
+  font-size: var(--font-size-base);
+  color: var(--text-sub);
+  line-height: 1.4;
+}
+
+.a11y-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.a11y-action-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+
+.a11y-action-btn:hover {
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
+}
+
+.a11y-action-btn.urgent {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+body:not(.light-theme) .a11y-action-btn.urgent {
+  background: #450a0a;
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.a11y-action-btn.ready {
+  background: #ecfdf5;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+body:not(.light-theme) .a11y-action-btn.ready {
+  background: #052e16;
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.a11y-action-btn.muted {
+  opacity: 0.8;
+}
+
+/* Alto Contraste para el Tablero Accesible */
+body.high-contrast .accessible-board,
+body.high-contrast .a11y-zone {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffe600 !important;
+  box-shadow: none !important;
+}
+
+body.high-contrast .a11y-board-title,
+body.high-contrast .a11y-zone h3 {
+  color: #ffe600 !important;
+}
+
+body.high-contrast .a11y-board-tip,
+body.high-contrast .a11y-zone-status {
+  color: #ffffff !important;
+}
+
+body.high-contrast .a11y-action-btn {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 3px solid #ffe600 !important;
+}
+
+body.high-contrast .a11y-action-btn:hover {
+  background: #1f2937 !important;
+  border-color: #00f0ff !important;
+}
+
+body.high-contrast .a11y-action-btn.urgent {
+  background: #ff2a2a !important;
+  color: #ffffff !important;
+  border: 3px solid #ffffff !important;
+}
+
+body.high-contrast .a11y-action-btn.ready {
+  background: #ffe600 !important;
+  color: #000000 !important;
+  border: 3px solid #ffffff !important;
+}
