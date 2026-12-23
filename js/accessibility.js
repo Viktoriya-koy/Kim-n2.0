@@ -785,9 +785,12 @@
   }
 
   // ── GANCHOS DESDE script.js ──
+  // Regla de lectura por voz: solo se leen textos que el chico necesita leer (ayuda, tutorial,
+  // fichas, errores/hints, resumen y warnings/instrucciones marcados explícitamente con { speak: true }).
+  // No se narran eventos visuales obvios (logros/toasts ni confirmaciones de acciones que ya se ven).
   function onSay(text, opts) {
     if (!voiceEnabled) return;
-    if (opts && opts.skipAutoVoice) return;
+    if (!opts || opts.speak !== true || opts.skipAutoVoice) return;
     if (!getIsPlaying()) return;
     speak(text, { interrupt: true });
   }
@@ -798,10 +801,9 @@
     speak(`Kimün dice: ${text}`, { interrupt: true });
   }
 
-  function onToast(text) {
-    if (!voiceEnabled) return;
-    if (!getIsPlaying()) return;
-    speak(text, { interrupt: false });
+  function onToast() {
+    // Los toasts (ej. logros desbloqueados) se ven en pantalla; no se leen con speechSynthesis
+    return;
   }
 
   function onHint(text) {
