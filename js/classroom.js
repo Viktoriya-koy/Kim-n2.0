@@ -532,7 +532,7 @@
         paceLabel,
         activities: ["Sesión iniciada en Kimün."],
         achievementsTotal: 0,
-        achievementsMax: 50,
+        achievementsMax: 52,
         achievementsByFamily: [],
         objectives: [],
         questions: [],
@@ -626,7 +626,7 @@
       mercado: [],
     };
     const achCatalog = typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : {};
-    const totalMax = Object.keys(achCatalog).length || 50;
+    const totalMax = Object.keys(achCatalog).length || 52;
 
     (s.achievements || new Set()).forEach((id) => {
       const info = achCatalog[id];
@@ -682,7 +682,18 @@
         `Cosechaste ${p.harvests} ${p.harvests === 1 ? "cultivo" : "cultivos"}. ¿Por qué es importante guardar semillas de la propia cosecha para volver a sembrar?`,
       );
     }
-    if ((s.productosVendidos || 0) > 0 || (p.wovenCount || 0) > 0 || (p.processedCount || 0) > 0) {
+    const freshSold = (soldBy.frutaFresca || 0) + (soldBy.verduraFresca || 0);
+    const processedSold =
+      (soldBy.mermelada || 0) + (soldBy.conserva || 0) + (soldBy.harina || 0) + (soldBy.tejido || 0);
+    if (freshSold > 0 && processedSold > 0) {
+      candidateQuestions.push(
+        `Vendiste tanto materia prima fresca (${freshSold}) como productos elaborados (${processedSold}). ¿Qué diferencias notaste en las monedas ganadas entre vender fresco y transformar en mermelada o conserva?`,
+      );
+    } else if (freshSold > 0) {
+      candidateQuestions.push(
+        `Vendiste ${freshSold} ${freshSold === 1 ? "producto fresco" : "productos frescos"} en el Almacén. ¿Qué pasaría si juntaras 3 frutas o verduras para hacer mermelada o conserva antes de venderlas?`,
+      );
+    } else if ((s.productosVendidos || 0) > 0 || (p.wovenCount || 0) > 0 || (p.processedCount || 0) > 0) {
       candidateQuestions.push(
         `Transformaste y vendiste productos en el Mercado. ¿Cuál vale más: la fruta fresca o la mermelada, la lana cruda o el tejido? ¿Por qué?`,
       );
