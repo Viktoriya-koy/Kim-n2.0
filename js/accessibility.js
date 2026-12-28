@@ -721,22 +721,24 @@
         parts.push(`Para elaborar: ${craftables.join(", ")}.`);
       }
 
-      // Productos listos para vender
+      // Productos listos para vender (ordenados por rubro: frescos → elaborados → artesanías → abonos)
       const readyToSell = [];
-      if (s.telar.tejido > 0) readyToSell.push(plural(s.telar.tejido, "tejido", "tejidos"));
+      if (s.frutas > 0) readyToSell.push(plural(s.frutas, "fruta fresca", "frutas frescas"));
+      if (s.verduras > 0) readyToSell.push(plural(s.verduras, "verdura fresca", "verduras frescas"));
+      if (s.huevos > 0) readyToSell.push(plural(s.huevos, "huevo", "huevos"));
+      if (s.peces > 0) readyToSell.push(plural(s.peces, "pez", "peces"));
       if (s.conservas.mermelada > 0) readyToSell.push(plural(s.conservas.mermelada, "mermelada", "mermeladas"));
       if (s.conservas.conserva > 0) readyToSell.push(plural(s.conservas.conserva, "conserva", "conservas"));
       if (s.harina > 0) readyToSell.push(`${s.harina} de harina`);
       if (s.creativo.manualidad > 0) readyToSell.push(plural(s.creativo.manualidad, "manualidad", "manualidades"));
-      if (s.huevos > 0) readyToSell.push(plural(s.huevos, "huevo", "huevos"));
-      if (s.peces > 0) readyToSell.push(plural(s.peces, "pez", "peces"));
+      if (s.telar.tejido > 0) readyToSell.push(plural(s.telar.tejido, "tejido", "tejidos"));
       if (s.humus > 0) readyToSell.push(`${s.humus} de humus`);
       if (s.abonoConejo > 0) readyToSell.push(`${s.abonoConejo} de abono de conejo`);
 
       if (readyToSell.length > 0) {
         parts.push(`Productos listos para vender: ${readyToSell.join(", ")}.`);
       } else {
-        parts.push("Todavía no tenés productos terminados en stock para vender.");
+        parts.push("Todavía no tenés productos en stock para vender.");
       }
     }
 
