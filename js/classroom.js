@@ -11,7 +11,8 @@
   "use strict";
 
   const config = {
-    durationMode: "none", // "none" | "20" | "40" | "free"
+    durationMode: "none", // "none" | "20" | "40" | "custom" | "stopwatch"
+    customMinutes: 30,
     pace: "normal", // "calm" | "normal" | "brisk"
     soundPolicy: "locked_muted", // "locked_muted" | "allow" | "on"
     playMode: "full", // "full" | "nature" | "farm" | "workshop"
@@ -143,9 +144,25 @@
     if (lastInput) lastInput.focus();
   }
 
+  function getValidCustomMinutes() {
+    const parsed = parseInt(config.customMinutes, 10);
+    if (!Number.isFinite(parsed)) return 30;
+    return Math.min(180, Math.max(5, parsed));
+  }
+
   // ── 1. CONFIGURACIÓN PREVIA AL INICIO DE CLASE ──
   function setClassOption(group, value, btnEl) {
-    if (group === "duration") config.durationMode = value;
+    if (group === "duration") {
+      config.durationMode = value;
+      const customBox = document.getElementById("class-custom-dur-box");
+      if (customBox) {
+        customBox.hidden = value !== "custom";
+        if (value === "custom") {
+          const minInput = document.getElementById("class-custom-minutes");
+          if (minInput) minInput.focus();
+        }
+      }
+    }
     else if (group === "pace") config.pace = value;
     else if (group === "sound") config.soundPolicy = value;
     else if (group === "playMode") config.playMode = value;
@@ -176,9 +193,11 @@
         ? "20 min"
         : config.durationMode === "40"
           ? "40 min"
-          : config.durationMode === "free"
-            ? "Libre"
-            : "Sin tiempo";
+          : config.durationMode === "custom"
+            ? `${getValidCustomMinutes()} min`
+            : config.durationMode === "stopwatch"
+              ? "Cronómetro"
+              : "Sin reloj";
     const paceLabel = getPaceProfile().label;
     const modeLabel = PLAY_MODE_LABELS[config.playMode] || "Interconectado";
     const coopLabel =
@@ -305,7 +324,9 @@
         ? 20 * 60
         : config.durationMode === "40"
           ? 40 * 60
-          : 0;
+          : config.durationMode === "custom"
+            ? getValidCustomMinutes() * 60
+            : 0;
 
     // Aplicar política de sonido elegida antes de arrancar
     if (typeof window.setSoundMuted === "function") {
@@ -877,6 +898,20 @@
   function init() {
     renderCoopPlayerFields();
     updateConfigSummaryHint();
+
+    const customMinInput = document.getElementById("class-custom-minutes");
+    if (customMinInput) {
+      customMinInput.addEventListener("input", () => {
+        config.customMinutes = customMinInput.value;
+        updateConfigSummaryHint();
+      });
+      customMinInput.addEventListener("blur", () => {
+        const clean = getValidCustomMinutes();
+        config.customMinutes = clean;
+        customMinInput.value = String(clean);
+        updateConfigSummaryHint();
+      });
+    }
 
     const studentInput = document.getElementById("report-student-name");
     if (studentInput) {
