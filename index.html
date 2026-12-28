@@ -167,20 +167,43 @@
       </div>
       <details class="class-config-panel" id="class-config-panel">
         <summary>
-          <span>🧑‍🏫 Configurar clase (opcional)</span>
-          <span class="class-config-summary-hint" id="class-config-summary-hint">
-            Sin tiempo · Normal · Silencio fijo
+          <span class="class-config-title">🧑‍🏫 Configurar clase <small>(opcional)</small></span>
+          <span class="class-config-right">
+            <span class="class-config-summary-hint" id="class-config-summary-hint">
+              Sin reloj · Normal · Interconectado · Silencio fijo
+            </span>
+            <span class="class-config-toggle-btn" aria-hidden="true">
+              <span class="toggle-closed">⚙️ Seleccionar ▾</span>
+              <span class="toggle-open">Cerrar ▴</span>
+            </span>
           </span>
         </summary>
         <div class="class-config-body">
           <div class="class-config-row">
             <span class="class-config-label">⏱️ Duración:</span>
             <div class="class-pill-group" role="group" aria-label="Duración de sesión">
-              <button type="button" class="class-pill active" aria-pressed="true" onclick="setClassOption('duration', 'none', this)">Sin tiempo</button>
+              <button type="button" class="class-pill active" aria-pressed="true" onclick="setClassOption('duration', 'none', this)">Sin reloj</button>
               <button type="button" class="class-pill" aria-pressed="false" onclick="setClassOption('duration', '20', this)">20 min</button>
               <button type="button" class="class-pill" aria-pressed="false" onclick="setClassOption('duration', '40', this)">40 min</button>
-              <button type="button" class="class-pill" aria-pressed="false" onclick="setClassOption('duration', 'free', this)">Libre</button>
+              <button type="button" class="class-pill" aria-pressed="false" onclick="setClassOption('duration', 'custom', this)">Personalizado</button>
+              <button type="button" class="class-pill" aria-pressed="false" onclick="setClassOption('duration', 'stopwatch', this)">Cronómetro</button>
             </div>
+          </div>
+          <div class="class-custom-dur-box" id="class-custom-dur-box" hidden>
+            <label for="class-custom-minutes" class="class-config-summary-hint">
+              Duración personalizada (5 a 180 min):
+            </label>
+            <input
+              type="number"
+              id="class-custom-minutes"
+              class="class-minutes-input"
+              min="5"
+              max="180"
+              step="5"
+              value="30"
+              aria-label="Minutos personalizados de la sesión"
+            />
+            <span class="class-config-summary-hint">minutos</span>
           </div>
           <div class="class-config-row">
             <span class="class-config-label">🐢 Ritmo de clase:</span>
