@@ -2,17 +2,28 @@
    Kimün — Bloque C: Kit Docente (Sesión, Pausa, Ritmo y Resumen del Día)
    ========================================================================== */
 
-/* Panel desplegable discreto de configuración de clase en pantalla de inicio */
+/* Panel desplegable claramente editable de configuración de clase en pantalla de inicio */
 .class-config-panel {
   width: 100%;
   max-width: 720px;
-  margin: 10px auto 4px auto;
+  margin: 14px auto 22px auto;
   background: var(--panel-bg);
-  border: 2px solid var(--panel-border);
+  border: 2px dashed var(--btn-primary);
   border-radius: 16px;
-  padding: 8px 14px;
+  padding: 10px 14px;
   text-align: left;
   box-shadow: 0 4px 12px var(--canvas-shadow);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+}
+
+.class-config-panel:hover {
+  border-style: solid;
+  box-shadow: 0 6px 16px var(--canvas-shadow);
+}
+
+.class-config-panel[open] {
+  border-style: solid;
+  border-color: var(--btn-primary);
 }
 
 .class-config-panel summary {
@@ -24,7 +35,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   user-select: none;
 }
 
@@ -32,10 +44,86 @@
   display: none;
 }
 
+.class-config-title small {
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.class-config-right {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-left: auto;
+}
+
+.class-config-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--bg-body);
+  border: 1.5px solid var(--btn-primary);
+  color: var(--btn-primary);
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s;
+}
+
+body:not(.light-theme) .class-config-toggle-btn {
+  border-color: var(--highlight);
+  color: var(--highlight);
+}
+
+.class-config-panel summary:hover .class-config-toggle-btn {
+  background: var(--btn-primary);
+  color: #ffffff;
+  border-color: var(--btn-primary);
+}
+
+.class-config-toggle-btn .toggle-open {
+  display: none;
+}
+
+.class-config-panel[open] .class-config-toggle-btn .toggle-closed {
+  display: none;
+}
+
+.class-config-panel[open] .class-config-toggle-btn .toggle-open {
+  display: inline;
+}
+
 .class-config-summary-hint {
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text-sub);
+}
+
+.class-custom-dur-box {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--bg-body);
+  border: 1.5px solid var(--panel-border);
+}
+
+.class-minutes-input {
+  width: 78px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--btn-primary);
+  background: var(--panel-bg);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
 }
 
 .class-config-body {
@@ -97,8 +185,14 @@
   gap: 8px;
 }
 
-.class-coop-box[hidden] {
-  display: none !important;
+.class-custom-dur-box[hidden],
+.class-coop-box[hidden],
+.coop-turn-chip[hidden],
+.solo-supply-btn[hidden],
+.session-timer-chip[hidden],
+.report-btn[hidden],
+.report-timeup-banner[hidden] {
+  display: none;
 }
 
 .class-coop-list {
@@ -174,9 +268,6 @@
   transition: background 0.2s, border-color 0.2s;
 }
 
-.coop-turn-chip[hidden] {
-  display: none !important;
-}
 
 .coop-turn-chip.player-1 {
   border-color: #d97706;
@@ -276,9 +367,6 @@ body:not(.light-theme) .coop-turn-chip.player-5 {
   transition: 0.14s;
 }
 
-.solo-supply-btn[hidden] {
-  display: none !important;
-}
 
 .solo-supply-btn:hover {
   transform: translateY(-1px);
@@ -287,7 +375,7 @@ body:not(.light-theme) .coop-turn-chip.player-5 {
 
 /* Pestañas ocultas en modo escenario único */
 .view-tab.mode-hidden {
-  display: none !important;
+  display: none;
 }
 
 /* Botón flotante de Pausa docente en la columna derecha (sin tocar la barra superior) */
@@ -362,9 +450,6 @@ body.pixel-skin .floating-pause {
   transition: 0.15s;
 }
 
-.session-timer-chip[hidden] {
-  display: none !important;
-}
 
 .session-timer-chip:hover {
   border-color: var(--btn-primary);
@@ -589,9 +674,6 @@ body:not(.light-theme) .session-timer-chip.warning {
   border-color: #b45309;
 }
 
-.report-btn[hidden] {
-  display: none !important;
-}
 
 .report-timeup-banner {
   background: #fef3c7;
@@ -604,79 +686,80 @@ body:not(.light-theme) .session-timer-chip.warning {
   font-size: 14.5px;
 }
 
-.report-timeup-banner[hidden] {
-  display: none !important;
+
+/* Alto Contraste para Bloque C y D (sin !important, mediante cascada limpia) */
+html body.high-contrast .class-config-panel,
+html body.high-contrast .pause-card,
+html body.high-contrast .report-header-meta,
+html body.high-contrast .report-section,
+html body.high-contrast .session-timer-chip {
+  background: #000000;
+  color: #ffffff;
+  border: 3px solid #ffe600;
+  box-shadow: none;
 }
 
-/* Alto Contraste para Bloque C */
-body.high-contrast .class-config-panel,
-body.high-contrast .pause-card,
-body.high-contrast .report-header-meta,
-body.high-contrast .report-section,
-body.high-contrast .session-timer-chip {
-  background: #000000 !important;
-  color: #ffffff !important;
-  border: 3px solid #ffe600 !important;
-  box-shadow: none !important;
+html body.high-contrast .class-config-panel summary,
+html body.high-contrast .pause-card h2,
+html body.high-contrast .report-section h3 {
+  color: #ffe600;
 }
 
-body.high-contrast .class-config-panel summary,
-body.high-contrast .pause-card h2,
-body.high-contrast .report-section h3 {
-  color: #ffe600 !important;
+html body.high-contrast .class-config-summary-hint,
+html body.high-contrast .class-config-label,
+html body.high-contrast .pause-card p,
+html body.high-contrast .report-list,
+html body.high-contrast .report-questions-note {
+  color: #ffffff;
 }
 
-body.high-contrast .class-config-summary-hint,
-body.high-contrast .class-config-label,
-body.high-contrast .pause-card p,
-body.high-contrast .report-list,
-body.high-contrast .report-questions-note {
-  color: #ffffff !important;
+html body.high-contrast .class-pill,
+html body.high-contrast .class-config-toggle-btn,
+html body.high-contrast .class-custom-dur-box,
+html body.high-contrast .class-minutes-input,
+html body.high-contrast .report-btn,
+html body.high-contrast .floating-pause,
+html body.high-contrast .report-student-input,
+html body.high-contrast .class-name-input {
+  background: #000000;
+  color: #ffffff;
+  border: 3px solid #ffe600;
 }
 
-body.high-contrast .class-pill,
-body.high-contrast .report-btn,
-body.high-contrast .floating-pause,
-body.high-contrast .report-student-input,
-body.high-contrast .class-name-input {
-  background: #000000 !important;
-  color: #ffffff !important;
-  border: 3px solid #ffe600 !important;
+html body.high-contrast .class-config-panel summary:hover .class-config-toggle-btn {
+  background: #ffe600;
+  color: #000000;
+  border-color: #ffffff;
 }
 
-body.high-contrast .coop-turn-chip.player-0,
-body.high-contrast .coop-turn-chip.player-2,
-body.high-contrast .coop-turn-chip.player-4 {
-  background: #ffe600 !important;
-  color: #000000 !important;
-  border: 3px solid #ffffff !important;
-  box-shadow: none !important;
+html body.high-contrast .coop-turn-chip.player-0,
+html body.high-contrast .coop-turn-chip.player-2,
+html body.high-contrast .coop-turn-chip.player-4 {
+  background: #ffe600;
+  color: #000000;
+  border: 3px solid #ffffff;
+  box-shadow: none;
 }
 
-body.high-contrast .coop-turn-chip.player-1,
-body.high-contrast .coop-turn-chip.player-3,
-body.high-contrast .coop-turn-chip.player-5 {
-  background: #00f0ff !important;
-  color: #000000 !important;
-  border: 3px solid #ffffff !important;
-  box-shadow: none !important;
+html body.high-contrast .coop-turn-chip.player-1,
+html body.high-contrast .coop-turn-chip.player-3,
+html body.high-contrast .coop-turn-chip.player-5 {
+  background: #00f0ff;
+  color: #000000;
+  border: 3px solid #ffffff;
+  box-shadow: none;
 }
 
-body.high-contrast .solo-supply-btn {
-  background: #ffe600 !important;
-  color: #000000 !important;
-  border: 3px solid #ffffff !important;
-  box-shadow: none !important;
-}
-
-body.high-contrast .class-pill.active,
-body.high-contrast .report-btn.primary,
-body.high-contrast .report-btn.extend,
-body.high-contrast .floating-pause.active,
-body.high-contrast .report-timeup-banner {
-  background: #ffe600 !important;
-  color: #000000 !important;
-  border: 3px solid #ffffff !important;
+html body.high-contrast .solo-supply-btn,
+html body.high-contrast .class-pill.active,
+html body.high-contrast .report-btn.primary,
+html body.high-contrast .report-btn.extend,
+html body.high-contrast .floating-pause.active,
+html body.high-contrast .report-timeup-banner {
+  background: #ffe600;
+  color: #000000;
+  border: 3px solid #ffffff;
+  box-shadow: none;
 }
 
 /* ==========================================================================
@@ -804,84 +887,98 @@ body.high-contrast .report-timeup-banner {
   font-weight: 900;
 }
 
-body.high-contrast .medal-progress-track {
-  background: #1a1a1a !important;
-  border: 1.5px solid #ffe600 !important;
+html body.high-contrast .medal-progress-track {
+  background: #1a1a1a;
+  border: 1.5px solid #ffe600;
 }
 
-body.high-contrast .medal-progress-fill {
-  background: #00f0ff !important;
+html body.high-contrast .medal-progress-fill {
+  background: #00f0ff;
 }
 
-body.high-contrast .medal-progress-text,
-body.high-contrast .inv-pill-val {
-  color: #ffe600 !important;
+html body.high-contrast .medal-progress-text,
+html body.high-contrast .inv-pill-val {
+  color: #ffe600;
 }
 
-body.high-contrast .kimun-sos-item,
-body.high-contrast .inv-summary-bar,
-body.high-contrast .inv-section,
-body.high-contrast .inv-pill {
-  background: #000000 !important;
-  color: #ffffff !important;
-  border: 2.5px solid #ffe600 !important;
-  opacity: 1 !important;
+html body.high-contrast .kimun-sos-item,
+html body.high-contrast .inv-summary-bar,
+html body.high-contrast .inv-section,
+html body.high-contrast .inv-pill {
+  background: #000000;
+  color: #ffffff;
+  border: 2.5px solid #ffe600;
+  opacity: 1;
 }
 
 /* ==========================================================================
    HOJA DE IMPRESIÓN / PDF LIMPIA (@media print)
-   Imprime únicamente el Resumen del Día con diseño claro de aula
+   Variables de impresión + cascada limpia (solo !important para anular inline style del modal)
    ========================================================================== */
 @media print {
-  body > *:not(#report-modal) {
+  html body,
+  html body.light-theme,
+  html body.pixel-skin,
+  html body.high-contrast {
+    --bg-body: #ffffff;
+    --panel-bg: #ffffff;
+    --surface-card: #ffffff;
+    --panel-border: #333333;
+    --text-main: #000000;
+    --text-sub: #1f2937;
+    --accent: #000000;
+    --highlight: #000000;
+    background: #ffffff;
+    background-image: none;
+    color: #000000;
+    padding: 0;
+    margin: 0;
+    display: block;
+  }
+  html body > *:not(#report-modal) {
     display: none !important;
   }
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    padding: 0 !important;
-    margin: 0 !important;
+  html body #report-modal {
     display: block !important;
+    position: static;
+    background: #ffffff;
+    padding: 0;
+    overflow: visible;
+    width: auto;
+    height: auto;
   }
-  #report-modal {
-    display: block !important;
-    position: static !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    overflow: visible !important;
+  html body #report-modal .modal-content {
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
+    color: #000000;
+    padding: 8mm 10mm;
   }
-  #report-modal .modal-content {
-    max-width: 100% !important;
-    max-height: none !important;
-    overflow: visible !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    padding: 8mm 10mm !important;
+  html body #report-modal .btn-close,
+  html body #report-modal .report-actions,
+  html body #report-modal .report-timeup-banner {
+    display: none;
   }
-  #report-modal .btn-close,
-  #report-modal .report-actions,
-  #report-modal .report-timeup-banner {
-    display: none !important;
-  }
-  .report-header-meta,
-  .report-section {
-    background: #ffffff !important;
-    color: #000000 !important;
-    border: 1px solid #333333 !important;
+  html body .report-header-meta,
+  html body .report-section {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #333333;
     break-inside: avoid;
   }
-  .report-section h3,
-  #report-modal h2 {
-    color: #000000 !important;
+  html body .report-section h3,
+  html body #report-modal h2 {
+    color: #000000;
   }
-  .report-student-input {
-    border: none !important;
-    border-bottom: 1px solid #333333 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: #000000 !important;
-    padding: 2px 4px !important;
+  html body .report-student-input {
+    border: none;
+    border-bottom: 1px solid #333333;
+    border-radius: 0;
+    background: transparent;
+    color: #000000;
+    padding: 2px 4px;
   }
 }
