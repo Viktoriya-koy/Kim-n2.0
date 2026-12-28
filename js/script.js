@@ -2384,8 +2384,10 @@ const ACHIEVEMENTS = {
   weaver: { family: "circuito", icon: "🧶", name: "Tejedor", desc: "Tejé 5 tejidos en total." },
   creative_maker: { family: "circuito", icon: "✨", name: "Creativo", desc: "Creá 5 manualidades en total." },
 
-  // 🧺 Familia Almacén y Gestión (12)
+  // 🧺 Familia Almacén y Gestión (14)
   first_sale: { family: "mercado", icon: "💰", name: "Primera venta", desc: "Atendé tu primer cliente en el Almacén." },
+  first_fresh_sale: { family: "mercado", icon: "🥗", name: "Primera venta fresca", desc: "Vendé fruta o verdura fresca en el Almacén." },
+  fresh_vs_processed: { family: "mercado", icon: "⚖️", name: "Doble camino", desc: "Vendé fresco y elaborado de un mismo cultivo (fruta + mermelada o verdura + conserva)." },
   five_sales: { family: "mercado", icon: "🛒", name: "5 ventas", desc: "Alcanzá 5 ventas en el Almacén." },
   ten_sales: { family: "mercado", icon: "🧺", name: "10 ventas", desc: "Alcanzá 10 ventas en el Almacén." },
   twenty_sales: { family: "mercado", icon: "🏪", name: "20 ventas", desc: "Alcanzá 20 ventas en el Almacén." },
@@ -4894,15 +4896,23 @@ const PRODUCT_INFO = {
   manualidad: { emoji: "🎨", basePrice: 20, label: "Manualidad" },
   humus: { emoji: "🪱", basePrice: 15, label: "Humus" },
   abonoConejo: { emoji: "🐰", basePrice: 28, label: "Abono conejo" },
+  frutaFresca: { emoji: "🍎", basePrice: 6, label: "Fruta fresca" },
+  verduraFresca: { emoji: "🥕", basePrice: 7, label: "Verdura fresca" },
 };
 const MARKET_ITEMS = [
-  { key: "tejido", emoji: "🧣", label: "Tejidos" },
+  // Alimentos frescos (huerta, corral y dique)
+  { key: "frutaFresca", emoji: "🍎", label: "Fruta fresca" },
+  { key: "verduraFresca", emoji: "🥕", label: "Verdura fresca" },
   { key: "huevo", emoji: "🥚", label: "Huevos" },
   { key: "pescado", emoji: "🐟", label: "Pescados" },
+  // Alimentos elaborados (valor agregado)
   { key: "mermelada", emoji: "🍯", label: "Mermeladas" },
   { key: "conserva", emoji: "🥫", label: "Conservas" },
   { key: "harina", emoji: "🥖", label: "Harina" },
+  // Artesanías (reciclaje creativo y telar)
   { key: "manualidad", emoji: "🎨", label: "Manualidades" },
+  { key: "tejido", emoji: "🧣", label: "Tejidos" },
+  // Abonos para la tierra
   { key: "humus", emoji: "🪱", label: "Humus" },
   { key: "abonoConejo", emoji: "🐰", label: "Abono conejo" },
 ];
@@ -4917,6 +4927,8 @@ function getInventory(type) {
   if (type === "manualidad") return state.creativo.manualidad;
   if (type === "humus") return state.humus;
   if (type === "abonoConejo") return state.abonoConejo;
+  if (type === "frutaFresca") return state.frutas;
+  if (type === "verduraFresca") return state.verduras;
   return 0;
 }
 function decInventory(type) {
@@ -4929,6 +4941,8 @@ function decInventory(type) {
   if (type === "manualidad") state.creativo.manualidad--;
   if (type === "humus") state.humus--;
   if (type === "abonoConejo") state.abonoConejo--;
+  if (type === "frutaFresca") state.frutas = Math.max(0, state.frutas - 1);
+  if (type === "verduraFresca") state.verduras = Math.max(0, state.verduras - 1);
 }
 
 const availableProducts = [];
@@ -4938,21 +4952,31 @@ function updateMarket(dt) {
   const m = state.mercado;
   m.spawnTimer -= dt;
 
-  availableProducts.length = 0;
-  if (state.telar.tejido > 0) availableProducts.push("tejido");
-  if (state.huevos > 0) availableProducts.push("huevo");
-  if (state.peces > 0) availableProducts.push("pescado");
-  if (state.conservas.mermelada > 0) availableProducts.push("mermelada");
-  if (state.conservas.conserva > 0) availableProducts.push("conserva");
-  if (state.harina > 0) availableProducts.push("harina");
-  if (state.creativo.manualidad > 0) availableProducts.push("manualidad");
-  if (state.humus > 0) availableProducts.push("humus");
-  if (state.abonoConejo > 0) availableProducts.push("abonoConejo");
+  const elaboratedProducts = [];
+  const freshProducts = [];
+  if (state.telar.tejido > 0) elaboratedProducts.push("tejido");
+  if (state.huevos > 0) elaboratedProducts.push("huevo");
+  if (state.peces > 0) elaboratedProducts.push("pescado");
+  if (state.conservas.mermelada > 0) elaboratedProducts.push("mermelada");
+  if (state.conservas.conserva > 0) elaboratedProducts.push("conserva");
+  if (state.harina > 0) elaboratedProducts.push("harina");
+  if (state.creativo.manualidad > 0) elaboratedProducts.push("manualidad");
+  if (state.humus > 0) elaboratedProducts.push("humus");
+  if (state.abonoConejo > 0) elaboratedProducts.push("abonoConejo");
+  if (state.frutas > 0) freshProducts.push("frutaFresca");
+  if (state.verduras > 0) freshProducts.push("verduraFresca");
 
-  let waitingCount = 0, usedSlot0 = false, usedSlot1 = false;
+  availableProducts.length = 0;
+  availableProducts.push(...elaboratedProducts, ...freshProducts);
+
+  let waitingCount = 0, usedSlot0 = false, usedSlot1 = false, otherWantsFresh = false;
   for (const customer of m.customers) {
-    if (customer.state === "waiting" || customer.state === "walking_in")
+    if (customer.state === "waiting" || customer.state === "walking_in") {
       waitingCount++;
+      if (customer.wants === "frutaFresca" || customer.wants === "verduraFresca") {
+        otherWantsFresh = true;
+      }
+    }
     if (customer.slot === 0) usedSlot0 = true;
     if (customer.slot === 1) usedSlot1 = true;
   }
@@ -4964,13 +4988,20 @@ function updateMarket(dt) {
     waitingCount < 2 &&
     freeSlot !== -1
   ) {
+    let pool = availableProducts;
+    if (elaboratedProducts.length > 0 && freshProducts.length > 0) {
+      pool = otherWantsFresh || Math.random() < 0.75 ? elaboratedProducts : freshProducts;
+    } else if (elaboratedProducts.length > 0) {
+      pool = elaboratedProducts;
+    } else {
+      pool = freshProducts;
+    }
     m.customers.push({
       emoji:
         CUSTOMER_EMOJIS[Math.floor(Math.random() * CUSTOMER_EMOJIS.length)],
       avatar:
         ROBLOX_AVATARS[Math.floor(Math.random() * ROBLOX_AVATARS.length)],
-      wants:
-        availableProducts[Math.floor(Math.random() * availableProducts.length)],
+      wants: pool[Math.floor(Math.random() * pool.length)],
       x: W4.x + W4.w + 30,
       y: CUSTOMER_SLOT_Y[freeSlot],
       slot: freeSlot,
@@ -5041,6 +5072,18 @@ function serveCustomer(customer) {
   if (state.productosVendidos >= 1) {
     unlockAchievement("first_sale");
     unlockAchievement("rank_aprendiz");
+  }
+  if (type === "frutaFresca" || type === "verduraFresca") {
+    unlockAchievement("first_fresh_sale");
+  }
+  if (state.progress && state.progress.soldByProduct) {
+    const sb = state.progress.soldByProduct;
+    if (
+      (sb.frutaFresca > 0 && sb.mermelada > 0) ||
+      (sb.verduraFresca > 0 && sb.conserva > 0)
+    ) {
+      unlockAchievement("fresh_vs_processed");
+    }
   }
   if (state.productosVendidos >= 5) {
     unlockAchievement("five_sales");
@@ -5935,30 +5978,30 @@ function renderMercado() {
   ctx.fill();
   texto("📦 Stock y Precios", invX + invW / 2, P.y + 49, 13, "#2b2b3d", "center", "900");
 
-  let iy = P.y + 68;
+  let iy = P.y + 66;
   MARKET_ITEMS.forEach((item) => {
     const count = getInventory(item.key);
     const unitPrice = PRODUCT_INFO[item.key].basePrice * priceMult;
 
     ctx.fillStyle = count > 0 ? "#ffffff" : "rgba(255, 255, 255, 0.72)";
-    rrect(invX, iy - 10.5, invW, 21.5, 6);
+    rrect(invX, iy - 9.5, invW, 19, 5);
     ctx.fill();
     if (count > 0) {
       ctx.strokeStyle = "#c8e6c9";
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.3;
       ctx.stroke();
     }
 
-    emoji(item.emoji, invX + 15, iy, 15.5);
-    texto(item.label, invX + 28, iy + 4, 11.8, count > 0 ? "#2b2b3d" : "#788292", "left", "800");
-    texto(`${unitPrice}🪙`, invX + 168, iy + 4, 10.8, "#b45309", "right", "800");
+    emoji(item.emoji, invX + 14, iy, 14);
+    texto(item.label, invX + 26, iy + 3.5, 11.2, count > 0 ? "#2b2b3d" : "#788292", "left", "800");
+    texto(`${unitPrice}🪙`, invX + 168, iy + 3.5, 10.5, "#b45309", "right", "800");
 
     ctx.fillStyle = count > 0 ? "#e8f5e9" : "#f1f3f5";
-    rrect(invX + 174, iy - 8, 36, 16.5, 5);
+    rrect(invX + 174, iy - 7.5, 36, 15, 5);
     ctx.fill();
-    texto(`x${count}`, invX + 192, iy + 3.5, 11, count > 0 ? "#2e7d32" : "#9aa3af", "center", "900");
+    texto(`x${count}`, invX + 192, iy + 3.5, 10.5, count > 0 ? "#2e7d32" : "#9aa3af", "center", "900");
 
-    iy += 24.5;
+    iy += 20.8;
   });
 
   // Columna derecha: Puesto de feria con toldo a rayas y mostrador de madera
