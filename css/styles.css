@@ -45,10 +45,10 @@
   --stat-monedas: #facc15;
   --stat-puntos: #fde047;
   /* Tokens semánticos de componentes (Fase 1 de refactor CSS) */
-  --surface-card: var(--bg-body);
+  --surface-card: #141c24;
   --border-width-panel: 1.5px;
-  --shadow-elevated: 0 4px 12px var(--canvas-shadow);
-  --shadow-pill: 0 3px 10px var(--canvas-shadow);
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-pill: 0 3px 10px rgba(0, 0, 0, 0.35);
   --focus-ring-color: #2563eb;
   --focus-ring-width: 3px;
   --tab-active-bg: linear-gradient(180deg, #2e7d32 0%, #1b5e20 100%);
@@ -104,27 +104,36 @@ body.light-theme {
   --shop-disabled-bg: #cbd5e1;
   --shop-disabled-fg: #64748b;
   --shop-disabled-border: #94a3b8;
+  --surface-card: #dcecc9;
+  --shadow-elevated: 0 4px 12px rgba(74, 52, 24, 0.16);
+  --shadow-pill: 0 3px 10px rgba(74, 52, 24, 0.16);
 }
 /* Variables para el skin opcional estilo Pixel Art (Stardew Valley) */
 body.pixel-skin {
   --bg-body: #1b2434;
+  --surface-card: #1b2434;
   --panel-bg: #2a2438;
   --panel-border: #8b5a2b;
   --stats-bg: #2a2438;
   --stats-border: #8b5a2b;
   --canvas-border: #6d411c;
   --canvas-shadow: rgba(12, 16, 26, 0.72);
+  --shadow-elevated: 0 4px 12px rgba(12, 16, 26, 0.72);
+  --shadow-pill: 0 3px 10px rgba(12, 16, 26, 0.72);
   --accent: #facc15;
   --highlight: #6ee7b7;
 }
 body.light-theme.pixel-skin {
   --bg-body: #dcecc9;
+  --surface-card: #dcecc9;
   --panel-bg: #fdf5dc;
   --panel-border: #7c4a21;
   --stats-bg: #fdf5dc;
   --stats-border: #7c4a21;
   --canvas-border: #5c3314;
   --canvas-shadow: rgba(74, 40, 16, 0.35);
+  --shadow-elevated: 0 4px 12px rgba(74, 40, 16, 0.35);
+  --shadow-pill: 0 3px 10px rgba(74, 40, 16, 0.35);
   --accent: #b45309;
   --highlight: #1b5e20;
 }
